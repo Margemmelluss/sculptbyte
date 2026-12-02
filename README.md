@@ -5,7 +5,7 @@ Native HTML, CSS and JavaScript. No frontend framework, Vite, external fonts or 
 Cloudflare Pages: production branch main; build command npm run build; output dist; repository root. The build copies the static pages, public assets and src into dist. Existing VITE_FORMSPREE_ID build setting remains supported; FORMSPREE_ID is also accepted. No dependency install is needed (npm ci also works). Alternatively serve the repository's HTML pages with src/ and public/ directories as a static site. Relative paths support GitHub Pages project hosting. Use the custom domain sculptbyte.tech for canonical links.
 
 ## Editing
-- index.html: the full scrolling narrative, ending with pricing.
+- index.html: studio homepage with the interactive sculpture, featured project and services.
 - pricing.html: package cards and comparison table; update both when prices change.
 - contact.html: contact details and package choices. Keep plan IDs stable.
 - work.html: actual portfolio entries; add cards with data-category.
