@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   site:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,3 +29,11 @@ jobs:
             sleep 1
           done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/qa/node_modules/playwright/index.mjs" node test/browser.mjs
+      - name: Save the tested website and responsive previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: sculptbyte-site-and-previews
+          path: |
+            dist/
+            previews/
+          retention-days: 14

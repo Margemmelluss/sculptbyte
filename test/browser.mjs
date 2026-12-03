@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { studio } from '../content/studio.mjs';
 
 const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const browser = await chromium.launch({headless:true});
 try {
+  await mkdir('previews',{recursive:true});
   for (const width of [360,768,1440]) {
     const page = await browser.newPage({viewport:{width,height:900}});
     const errors=[];
@@ -17,6 +19,7 @@ try {
       assert.equal(await page.locator('h1').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'px '+p.path);
       if (p.id==='home') {
+        await page.screenshot({path:'previews/home-'+width+'.png'});
         assert.equal(await page.locator('.hero-photo img').evaluate(img=>img.complete && img.naturalWidth>0),true);
         if (width<=960) {
           await page.locator('#nav-menu summary').click();
