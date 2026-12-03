@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS enquiries (
+  id TEXT PRIMARY KEY NOT NULL,
+  received TEXT NOT NULL,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT NOT NULL DEFAULT '',
+  plan TEXT NOT NULL,
+  domain TEXT NOT NULL DEFAULT '',
+  requirements TEXT NOT NULL,
+  details TEXT NOT NULL DEFAULT ''
+);

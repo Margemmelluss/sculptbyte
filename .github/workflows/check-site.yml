@@ -1,0 +1,39 @@
+name: Check SculptByte site
+on:
+  push:
+    branches: [studio/site-redesign]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Check desktop, tablet and mobile layouts
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save playwright@1.56.1
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium
+          node serve.mjs dist > "$RUNNER_TEMP/sculptbyte-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:5173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qa/node_modules/playwright/index.mjs" node test/browser.mjs
+      - name: Save the tested website and responsive previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: sculptbyte-site-and-previews
+          path: |
+            dist/
+            previews/
+          retention-days: 14
