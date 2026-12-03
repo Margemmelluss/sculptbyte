@@ -1,11 +1,17 @@
 {
   "name": "sculptbyte",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "npm run build && node serve.mjs dist",
     "build": "node build.mjs",
-    "dev": "node serve.mjs",
-    "preview": "node serve.mjs dist"
+    "preview": "node serve.mjs dist",
+    "test": "node --test test/site.test.mjs",
+    "export:root": "npm run build && node scripts/export-root.mjs"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
   }
 }

@@ -15,7 +15,7 @@ const root = resolve(positionals[0] || '.');
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.png': 'image/png',
-  '.webp': 'image/webp', '.woff': 'font/woff', '.xml': 'application/xml', '.txt': 'text/plain'
+  '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.webp': 'image/webp', '.woff': 'font/woff', '.xml': 'application/xml', '.txt': 'text/plain'
 };
 
 createServer(async (request, response) => {

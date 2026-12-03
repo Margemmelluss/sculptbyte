@@ -1,112 +1,103 @@
-document.documentElement.classList.add('js');
-
-const menu = document.querySelector('.menu');
-const navigation = document.getElementById('navigation');
-
-function closeMenu() {
-  navigation.classList.remove('open');
-  menu.setAttribute('aria-expanded', 'false');
-}
-
-menu.addEventListener('click', () => {
-  const open = navigation.classList.toggle('open');
-  menu.setAttribute('aria-expanded', String(open));
-});
-navigation.addEventListener('click', closeMenu);
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && navigation.classList.contains('open')) {
-    closeMenu();
-    menu.focus();
-  }
-});
-
-const study = document.querySelector('.study');
-if (study) {
-  const finishes = study.querySelector('.finishes');
-  const label = study.querySelector('.finish-name');
-  finishes.hidden = false;
-  for (const option of finishes.querySelectorAll('button')) {
-    option.addEventListener('click', () => {
-      study.dataset.finish = option.dataset.material;
-      label.textContent = option.title;
-      for (const button of finishes.querySelectorAll('button')) {
-        button.setAttribute('aria-pressed', String(button === option));
-      }
-    });
-  }
-}
-
-const filters = document.querySelectorAll('[data-filter]');
-for (const filter of filters) {
-  filter.addEventListener('click', () => {
-    for (const item of filters) item.setAttribute('aria-pressed', String(item === filter));
-    const projects = document.querySelectorAll('[data-category]');
-    let shown = 0;
-    for (const project of projects) {
-      project.hidden = filter.dataset.filter !== 'All' && project.dataset.category !== filter.dataset.filter;
-      if (!project.hidden) shown++;
+// The core navigation, pricing and FAQ pages also work without JavaScript.
+const menu = document.querySelector('#nav-menu');
+if (menu) {
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
     }
-    document.getElementById('empty').hidden = shown > 0;
+  });
+  document.addEventListener('click', event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
   });
 }
-
-const form = document.getElementById('enquiry');
-if (form) {
-  const selectedPlan = new URLSearchParams(location.search).get('plan');
-  if ([...form.elements.plan.options].some(option => option.value === selectedPlan)) {
-    form.elements.plan.value = selectedPlan;
-  }
-  const send = document.getElementById('send');
-  const status = document.getElementById('form-status');
-  const draft = document.getElementById('draft-link');
-  const deliveryId = form.dataset.formId.trim();
-  send.disabled = false;
-  if (deliveryId) send.textContent = 'Send enquiry';
-
-  form.addEventListener('input', () => {
-    draft.hidden = true;
-    status.textContent = '';
+const filters = document.querySelector('#work-filters');
+if (filters) {
+  const projects = [...document.querySelectorAll('[data-project]')];
+  filters.hidden = false;
+  filters.addEventListener('click', event => {
+    const selected = event.target.closest('button[data-filter]');
+    if (!selected) return;
+    const category = selected.dataset.filter;
+    for (const button of filters.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button === selected));
+    }
+    for (const project of projects) {
+      project.hidden = category !== 'all' && !project.dataset.project.split(' ').includes(category);
+    }
+    document.querySelector('#work-empty').hidden = projects.some(project => !project.hidden);
   });
+}
+const form = document.querySelector('#enquiry');
+if (form) {
+  const fields = ['name', 'email', 'phone', 'plan', 'domain', 'requirements', 'details'];
+  const plan = form.elements.namedItem('plan');
+  const selected = new URLSearchParams(location.search).get('plan');
+  if ([...plan.options].some(option => option.value === selected)) plan.value = selected;
+  const status = document.querySelector('#form-status');
+  const fallback = document.querySelector('#email-fallback');
+  const submit = form.querySelector('[type="submit"]');
+  function values() {
+    return Object.fromEntries(fields.map(name => [name, form.elements.namedItem(name).value.trim()]));
+  }
+  function emailDraft() {
+    const data = values();
+    const names = {name:'Full name',email:'Email',phone:'Phone',domain:'Preferred domain',requirements:'Website requirements',details:'Additional details'};
+    const planName = plan.value ? plan.selectedOptions[0].textContent : 'Website enquiry';
+    const body = Object.entries(names).filter(([key]) => data[key]).map(([key,label]) => label + ': ' + data[key]).join('\n\n');
+    return 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent('SculptByte enquiry — ' + planName) + '&body=' + encodeURIComponent(body);
+  }
+  function errorFor(field) {
+    if (field.required && !field.value.trim()) return 'Please complete this field.';
+    if (field.validity.typeMismatch) return 'Enter a valid email address.';
+    if (field.name === 'phone' && field.value && !/^[+\d\s().-]{5,32}$/.test(field.value.trim())) return 'Enter a phone number using digits and an optional country code.';
+    return field.validity.valid ? '' : field.validationMessage;
+  }
+  function setError(field, message) {
+    field.setAttribute('aria-invalid', String(Boolean(message)));
+    document.getElementById(field.name + '-error').textContent = message;
+  }
+  form.noValidate = true;
+  form.addEventListener('input', event => {
+    if (fields.includes(event.target.name) && event.target.getAttribute('aria-invalid') === 'true') {
+      setError(event.target, errorFor(event.target));
+    }
+    fallback.href = emailDraft();
+  });
+  fallback.addEventListener('click', () => { fallback.href = emailDraft(); });
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    for (const field of ['name', 'requirements']) {
-      if (!data[field].trim()) {
-        const input = form.elements[field];
-        input.setCustomValidity('Please enter a value.');
-        input.reportValidity();
-        input.addEventListener('input', () => input.setCustomValidity(''), {once: true});
-        return;
-      }
+    if (submit.disabled) return;
+    let first;
+    for (const name of fields) {
+      const field = form.elements.namedItem(name);
+      const error = errorFor(field);
+      setError(field, error);
+      if (error && !first) first = field;
     }
-    data.plan = form.elements.plan.selectedOptions[0].textContent;
-    const subject = 'SculptByte website enquiry';
-    const body = Object.entries(data).filter(([, value]) => value)
-      .map(([key, value]) => key + ': ' + value).join('\n\n');
-    draft.href = 'mailto:' + form.dataset.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-
-    if (!deliveryId) {
-      draft.hidden = false;
-      status.textContent = 'Your draft is ready. Open it in your mail app to send your enquiry.';
+    if (first) { status.textContent = 'Check the highlighted fields.'; first.focus(); return; }
+    fallback.href = emailDraft();
+    if (form.dataset.provider === 'email') {
+      status.textContent = 'Complete the enquiry by sending the draft in your email app.';
+      location.href = fallback.href;
       return;
     }
-    send.disabled = true;
-    draft.hidden = true;
-    status.textContent = 'Sending enquiry…';
+    submit.disabled = true;
+    status.textContent = 'Sending your enquiry…';
     try {
-      const result = await fetch('https://formspree.io/f/' + encodeURIComponent(deliveryId), {
-        method: 'POST',
-        headers: {Accept: 'application/json', 'Content-Type': 'application/json'},
-        body: JSON.stringify({...data, _subject: subject})
+      const response = await fetch(form.action, {
+        method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify(values())
       });
-      if (!result.ok) throw new Error('Delivery failed');
+      const result = await response.json();
+      if (!response.ok || result.error || result.errors || (form.dataset.provider === 'database' && result.ok !== true)) {
+        throw new Error('Submission failed');
+      }
       form.reset();
-      status.textContent = 'Your enquiry has been sent.';
+      fallback.href = 'mailto:' + form.dataset.email;
+      status.textContent = 'Your enquiry has been received. SculptByte will reply by email.';
     } catch {
-      draft.hidden = false;
-      status.textContent = 'Delivery failed. Try again or open the email draft below.';
-    } finally {
-      send.disabled = false;
-    }
+      status.textContent = 'We could not confirm delivery. Use “Email instead” to send your enquiry with your details filled in.';
+    } finally { submit.disabled = false; }
   });
 }

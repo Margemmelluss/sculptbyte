@@ -1,1 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://sculptbyte.tech/</loc></url><url><loc>https://sculptbyte.tech/pricing.html</loc></url><url><loc>https://sculptbyte.tech/work.html</loc></url><url><loc>https://sculptbyte.tech/contact.html</loc></url><url><loc>https://sculptbyte.tech/terms.html</loc></url><url><loc>https://sculptbyte.tech/privacy.html</loc></url></urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sculptbyte.tech/</loc></url>
+  <url><loc>https://sculptbyte.tech/about.html</loc></url>
+  <url><loc>https://sculptbyte.tech/services.html</loc></url>
+  <url><loc>https://sculptbyte.tech/work.html</loc></url>
+  <url><loc>https://sculptbyte.tech/pricing.html</loc></url>
+  <url><loc>https://sculptbyte.tech/how-it-works.html</loc></url>
+  <url><loc>https://sculptbyte.tech/faq.html</loc></url>
+  <url><loc>https://sculptbyte.tech/contact.html</loc></url>
+  <url><loc>https://sculptbyte.tech/terms.html</loc></url>
+  <url><loc>https://sculptbyte.tech/privacy.html</loc></url>
+</urlset>
