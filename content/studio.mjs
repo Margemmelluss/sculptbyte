@@ -23,7 +23,7 @@ export const studio = {
     {
       "id": "home",
       "path": "index.html",
-      "ne": "गृहपृष्ठ",
+      "ne": "गृह",
       "en": "Web design and development in Nepal",
       "description": "Affordable websites for students, independent professionals and local businesses across Nepal."
     },

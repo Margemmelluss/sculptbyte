@@ -27,27 +27,30 @@ function Icon({name}) {
  return h('svg',{viewBox:'0 0 24 24',width:22,height:22,fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true}, h('path',{d:paths[name]}));
 }
 const socialLinks = () => brand.social.map(s => h('a',{href:s.url,...external,className:'social-link',key:s.name},h(Icon,{name:s.icon}),s.name));
-function Brand() {
- return link(page('home').path, h(React.Fragment,null,h('img',{src:asset('logo.png'),alt:'',width:49,height:49}),el('span','brand-name',brand.name)),'brand',{'aria-label':brand.name+' home'});
+function Brand({tagline=false,english=false}) {
+ return link(page('home').path, h(React.Fragment,null,h('img',{src:asset('logo.png'),alt:'',width:49,height:49}),el('span','brand-lockup',el('span','brand-name',brand.name),tagline && (english ? el('span','brand-slogan','From thought to screen.') : ne(brand.tagline,'brand-slogan')))),'brand',{'aria-label':brand.name+' home'});
 }
 function Header({active}) {
+ const english=active==='contact';
+ const labels={home:'Home',services:'Services',work:'Our work',pricing:'Pricing',about:'About us'};
  const items=['home','services','work','pricing','about'];
- const navigation = () => h('nav',{'aria-label':'Primary navigation'},...items.map(id=>link(page(id).path,ne(page(id).ne),'nav-link',{'aria-current':active===id?'page':undefined,key:id})),link(page('contact').path,ne('सम्पर्क गर्नुहोस्'),'button nav-cta',{'aria-current':active==='contact'?'page':undefined}));
- return h('header', {className:'header'}, el('div','utility',el('div','wrap utility-inner',ne(brand.tagline),link('mailto:'+brand.email,brand.email))),
- el('div','wrap header-inner',h(Brand),el('div','desktop-navigation',navigation()),h('details',{className:'nav-menu',id:'nav-menu'},h('summary',{'aria-label':'Navigation menu'},el('span','menu-lines'),ne('मेनु')),navigation())));
+ const navigation = () => h('nav',{'aria-label':'Primary navigation'},...items.map(id=>link(page(id).path,english ? labels[id] : ne(page(id).ne),'nav-link',{'aria-current':active===id?'page':undefined,key:id})),link(page('contact').path,english ? 'Contact us' : ne('सम्पर्क गर्नुहोस्'),'button nav-cta',{'aria-current':active==='contact'?'page':undefined}));
+ return h('header', {className:'header'},
+ el('div','wrap header-inner',h(Brand,{tagline:true,english}),el('div','desktop-navigation',navigation()),h('details',{className:'nav-menu',id:'nav-menu'},h('summary',{'aria-label':'Navigation menu'},el('span','menu-lines'),english ? 'Menu' : ne('मेनु')),navigation())));
 }
 function Footer() {
- const links=ids=>ids.map(id=>link(page(id).path,ne(page(id).ne),null,{key:id}));
- return h('footer',{className:'footer'},el('div','wrap',el('div','footer-main',el('div','footer-brand',h(Brand),h('p',{lang:'ne',className:'footer-tag'},brand.tagline),link('mailto:'+brand.email,brand.email)),el('div','footer-group',h('h2',{lang:'ne'},'जानकारी'),...links(['about','services','pricing','work'])),el('div','footer-group',h('h2',{lang:'ne'},'सहयोग'),...links(['process','faq','contact'])),el('div','footer-group footer-social',h('h2',{lang:'ne'},'हामीलाई भेट्नुहोस्'),...socialLinks())),el('div','footer-base',el('span',null,'© SculptByte'),el('div',null,...links(['terms','privacy'])))));
+ const labels={about:'About us',services:'Services',pricing:'Pricing',work:'Our work',process:'How it works',faq:'FAQs',contact:'Contact',terms:'Terms and conditions',privacy:'Privacy policy'};
+ const links=ids=>ids.map(id=>link(page(id).path,labels[id],null,{key:id}));
+ return h('footer',{className:'footer'},el('div','wrap',el('div','footer-main',el('div','footer-brand',h(Brand),link('mailto:'+brand.email,brand.email)),el('div','footer-group',h('h2',null,'Explore'),...links(['about','services','pricing','work'])),el('div','footer-group',h('h2',null,'Support'),...links(['process','faq','contact'])),el('div','footer-group footer-social',h('h2',null,'Find us'),...socialLinks())),el('div','footer-base',el('span',null,'© SculptByte'),el('div',null,...links(['terms','privacy'])))));
 }
 function Heading({label,title,description}) {
  return el('div','section-head',el('div',null,el('p','label',label),h('h2',{lang:'ne'},title)),description && el('p','aside-copy',description));
 }
 function Intro({p}) {
- return el('section','intro',el('div','wrap',el('p','breadcrumb',link(page('home').path,ne('गृहपृष्ठ')),h('span',{'aria-hidden':true},' / '),p.en),h('h1',{lang:'ne'},p.ne),el('p','lead',p.description)));
+ return el('section','intro',el('div','wrap',el('p','breadcrumb',link(page('home').path,p.id==='contact'?'Home':ne('गृह')),h('span',{'aria-hidden':true},' / '),p.en),h('h1',{lang:'ne'},p.ne),el('p','lead',p.description)));
 }
 function ServiceList({limit=services.length}) {
- return el('div','service-grid',...services.slice(0,limit).map(s=>h('article',{className:'service',key:s.id},el('div','service-icon',h(Icon,{name:s.icon})),h('h3',{lang:'ne'},s.ne),el('p','service-title',s.title),h('p',null,s.description))));
+ return el('div','service-grid',...services.slice(0,limit).map(s=>h('article',{className:'service',key:s.id},el('div','service-icon',h(Icon,{name:s.icon})),h('h3',null,s.title),h('p',null,s.description))));
 }
 function WorkCard({p}) {
  return h('article',{className:'work-card','data-project':p.categories.join(' ')},link(p.url,h('img',{src:p.image,loading:'lazy',width:940,height:650,alt:p.alt}),'work-image',{...external,'aria-label':'Visit '+p.name}),el('div','work-info',el('p','label',ne(p.ne)),h('h3',null,p.name),h('p',null,p.description),link(p.url,'Visit live website','text-link',external)));
@@ -56,7 +59,7 @@ function FAQList({limit=faqs.length}) {
  return el('div','faq-list',...faqs.slice(0,limit).map(([q,a])=>h('details',{key:q},h('summary',null,q),h('p',null,a))));
 }
 function ProjectCTA() {
- return el('section','project-band',el('div','wrap band-inner',el('div',null,h('p',{lang:'ne',className:'band-tag'},brand.slogan),h('h2',null,'Let’s build your website.')),cta('contact',ne('कुरा गरौँ'))));
+ return el('section','project-band',el('div','wrap band-inner',el('div',null,h('h2',null,'Let’s build your website.')),cta('contact',ne('कुरा गरौँ'))));
 }
 function Home() {
  return h(React.Fragment,null,el('section','hero',el('div','wrap hero-grid',el('div','hero-copy',el('p','label hero-label',ne('नेपालमा वेबसाइट डिजाइन र विकास')),h('h1',null,h('span',{className:'red'},'Your Vision.'),' ',h('span',{className:'blue'},'Your Website.')),h('p',{className:'hero-slogan',lang:'ne'},el('span','blue','सानो लगानी,'),' ',el('span','red','ठूलो पहिचान।')),h('p',{className:'hero-description'},'Websites for students, founders and local businesses across Nepal. Start with ',price(plans[0].initial),' or let us manage your site for you.'),el('div','actions',cta('pricing','Explore Packages'),cta('contact','Get Your Website',true))),el('figure','hero-photo',h('img',{src:asset('studio-1120.jpg'),srcSet:asset('studio-640.jpg')+' 640w, '+asset('studio-1120.jpg')+' 1120w',sizes:'(max-width: 760px) 100vw, 48vw',width:1120,height:747,alt:'A design workspace looking out over brick pagodas in the Kathmandu Valley',fetchpriority:'high'})))),
@@ -89,8 +92,8 @@ function Field({name,title,required=false,type='text',max,options,auto,placehold
  return el('div','field '+(['plan','requirements','details'].includes(name)?'wide':''),h('label',{htmlFor:name},title,required?' *':' (optional)'),options?h('select',attrs,...options.map(([val,label])=>h('option',{value:val,key:val},label))):type==='textarea'?h('textarea',{...attrs,rows:name==='requirements'?4:3}):h('input',{...attrs,type}),h('span',{id:name+'-error',className:'field-error'}));
 }
 function Contact({formId,formMode}) {
- return el('section','section',el('div','wrap contact-layout',el('aside','contact-side',h('h2',{lang:'ne'},'कुरा गरौँ'),h('p',null,'Write to us directly or share your project details in the form.'),link('mailto:'+brand.email,brand.email,'text-link'),el('div','contact-social',...socialLinks())),
- h('form',{id:'enquiry',className:'form',method:'post',action:formId?'https://formspree.io/f/'+formId:formMode==='database'?'/api/enquiries':'mailto:'+brand.email,'data-provider':formId?'formspree':formMode,'data-email':brand.email},h('h2',{lang:'ne'},'परियोजनाको विवरण'),el('p','form-help','Fields marked * are required.'),el('div','form-grid',
+ return el('section','section',el('div','wrap contact-layout',el('aside','contact-side',h('h2',null,'Get in touch'),h('p',null,'Write to us directly or share your project details in the form.'),link('mailto:'+brand.email,brand.email,'text-link'),el('div','contact-social',...socialLinks())),
+ h('form',{id:'enquiry',className:'form',method:'post',action:formId?'https://formspree.io/f/'+formId:formMode==='database'?'/api/enquiries':'mailto:'+brand.email,'data-provider':formId?'formspree':formMode,'data-email':brand.email},h('h2',null,'Project details'),el('p','form-help','Fields marked * are required.'),el('div','form-grid',
  h(Field,{name:'name',title:'Full name',max:100,auto:'name',required:true}),h(Field,{name:'email',title:'Email address',type:'email',max:254,auto:'email',required:true}),h(Field,{name:'phone',title:'Phone number',type:'tel',max:32,auto:'tel'}),h(Field,{name:'domain',title:'Preferred domain name',max:253,placeholder:'yourname.com.np'}),h(Field,{name:'plan',title:'Selected package',required:true,options:[['','Select a package'],['unsure','Help me choose'],...plans.map(p=>[p.id,p.name])]}),h(Field,{name:'requirements',title:'Website requirements',type:'textarea',required:true,max:5000}),h(Field,{name:'details',title:'Additional details',type:'textarea',max:2500})),formId?el('p','form-help','This form sends your enquiry through Formspree.'):formMode==='email'?el('p','form-help','This form opens a draft in your email app. Send the draft to complete your enquiry.'):null,el('div','actions',h('button',{type:'submit',className:'button'},formMode==='email'&&!formId?'Open email draft':'Send enquiry'),link('mailto:'+brand.email,'Email instead','text-link',{id:'email-fallback'})),h('p',{id:'form-status',role:'status','aria-live':'polite'}),h('noscript',null,'For an email enquiry, use the email link above.'))));
 }
 function Body({p,formId,formMode}) {

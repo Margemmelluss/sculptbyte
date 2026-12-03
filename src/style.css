@@ -42,3 +42,15 @@ nav{display:flex;align-items:center;gap:clamp(1rem,2.35vw,2.65rem)}.nav-link{pad
  .wrap{width:calc(100% - 2.25rem)}.service-grid,.home-plans,.plans.personal,.form-grid{grid-template-columns:1fr}.section{padding-block:3.25rem}.service{padding:1.45rem .3rem}.service h3{font-size:1.56rem}.service-icon{margin-bottom:.65rem}.home-package{padding:1.4rem}.footer-base{flex-direction:column}.hero-copy .actions .button{padding-inline:.95rem}.footer-main{column-gap:.8rem}.footer-brand{grid-column:1/-1}.utility-inner{font-size:.8rem}.hero h1{font-size:clamp(2.28rem,9.2vw,3.15rem)}.hero-slogan[lang=ne]{font-size:1.55rem}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.brand-lockup{display:grid;gap:.32rem}
+.brand-slogan{font-size:.83rem;line-height:1.35;color:var(--blue)}
+.footer{background:#08090b;color:white;border:0}
+.footer .brand,.footer .footer-group h2{color:#fff}
+.footer .footer-group h2{font:600 1.12rem/1.4 var(--body);margin-bottom:.4rem}
+.footer a:not(.brand){color:#d1d7e1}
+.footer a:hover{color:white}
+.footer-base{border-color:#373a42}
+.footer-brand>.brand{display:flex;width:fit-content;margin-bottom:1rem}
+.service h3{margin-bottom:.65rem}
+.contact-side h2,.form h2{font-size:2rem;margin-bottom:.6rem}
