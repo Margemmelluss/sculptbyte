@@ -3,7 +3,7 @@ export const studio = {
   "brand": {
     "name": "SculptByte",
     "site": "https://sculptbyte.tech",
-    "email": "sculptbyte@gmail.com",
+    "email": "info@sculptbyte.tech",
     "tagline": "सोचदेखि स्क्रिनसम्म।",
     "slogan": "सानो लगानी, ठूलो पहिचान।",
     "social": [

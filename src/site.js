@@ -101,3 +101,24 @@ if (form) {
     } finally { submit.disabled = false; }
   });
 }
+
+const progress = document.querySelector('.scroll-progress');
+if (progress) {
+  let frame = 0;
+  function updateProgress() {
+    frame = 0;
+    const root = document.scrollingElement || document.documentElement;
+    const distance = root.scrollHeight - root.clientHeight;
+    progress.hidden = distance <= 0;
+    const ratio = distance > 0 ? Math.max(0, Math.min(1, root.scrollTop / distance)) : 0;
+    progress.style.transform = 'scaleX(' + ratio + ')';
+  }
+  function scheduleProgress() {
+    if (!frame) frame = requestAnimationFrame(updateProgress);
+  }
+  window.addEventListener('scroll', scheduleProgress, {passive:true});
+  window.addEventListener('resize', scheduleProgress);
+  window.addEventListener('pageshow', scheduleProgress);
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleProgress).observe(document.body);
+  updateProgress();
+}
